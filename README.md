@@ -472,6 +472,8 @@ Also be aware that the availability of some SQL features are contingent on the c
 
 | OS Version             | SQLite Version |
 |------------------------|----------------|
+| Android 7 (API 24)     | 3.9            |
+| Android 8 (API 26)     | 3.18           |
 | Android 9 (API 28)     | 3.22           |
 | iOS 13                 | 3.28           |
 | Android 10 (API 30)    | 3.28           |
@@ -488,6 +490,27 @@ Also be aware that the availability of some SQL features are contingent on the c
 
 
 Note that as cautioned in the [Android documentation](https://developer.android.com/reference/android/database/sqlite/package-summary), some Android device manufacturers include different versions of SQLite on their devices, so if your app depends on a SQLite version that may not be available on a device that your app supports, you may want to consider using [SQLPlus](#sqlplus) instead.
+
+### Android 7 and 8
+
+SkipSQL supports Android 7 (API 24) and later.
+
+Skip apps default to a minimum of Android 9 (API 28). To support older devices, lower `android-sdk-min` in your app module's `Skip/skip.yml`:
+
+```yaml
+settings:
+  contents:
+    - block: 'dependencyResolutionManagement'
+      contents:
+        - block: 'versionCatalogs'
+          contents:
+            - block: 'create("libs")'
+              merge: prepend
+              contents:
+                - 'version("android-sdk-min", "24")'
+```
+
+Reading dates stored as `TEXT` uses `java.time`, which Android added in API 26. If your app supports Android 7 (API 24 and 25), enable [core library desugaring](https://developer.android.com/studio/write/java8-support#library-desugaring) in your app.
 
 ---
 
