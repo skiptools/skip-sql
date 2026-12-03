@@ -16,4 +16,5 @@ jobs:
     uses: skiptools/actions/.github/workflows/skip-framework.yml@v1
     with:
       run-android-native-build: true
-      runs-on: "['macos-26-intel', 'ubuntu-24.04']"
+      runs-on: "['macos-26', 'ubuntu-24.04']"
+      emulator-host-build: 'transpile'
