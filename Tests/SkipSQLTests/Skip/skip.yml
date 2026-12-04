@@ -6,3 +6,17 @@
 #    - block: 'dependencies'
 #      contents:
 #        - '// no new dependencies in SkipSQLKtTests'
+
+# Lower the minimum SDK for this test project only, so the tests can run on an
+# Android 7 (API 24) emulator, which has SQLite 3.9. Library consumers set their
+# own minimum SDK in their app's skip.yml.
+settings:
+  contents:
+    - block: 'dependencyResolutionManagement'
+      contents:
+        - block: 'versionCatalogs'
+          contents:
+            - block: 'create("libs")'
+              merge: prepend
+              contents:
+                - 'version("android-sdk-min", "24")'

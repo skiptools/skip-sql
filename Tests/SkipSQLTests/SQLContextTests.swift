@@ -51,6 +51,15 @@ final class SQLContextTests: XCTestCase {
         try ctx.close()
     }
 
+    func testColumnsIgnoresShadowingTempTable() throws {
+        let sqlite = try SQLContextTest()
+        try sqlite.exec(sql: #"CREATE TABLE "main"."SHADOWED" ("MAIN_COL" INTEGER)"#)
+        try sqlite.exec(sql: #"CREATE TEMP TABLE "SHADOWED" ("TEMP_COL" INTEGER)"#)
+        XCTAssertEqual(["MAIN_COL"], try sqlite.columns(for: "SHADOWED").map { $0.name })
+        XCTAssertEqual(["TEMP_COL"], try sqlite.columns(for: "SHADOWED", in: "temp").map { $0.name })
+        try sqlite.close()
+    }
+
     func testSQLiteVersion() throws {
         let sqlite = try SQLContextTest()
         sqlite.trace { sql in
@@ -94,7 +103,12 @@ final class SQLContextTests: XCTestCase {
                 try sqlite.exec(sql: sql)
                 XCTFail("SQL Statement should not have succeeed")
             } catch let error as SQLError {
-                XCTAssertEqual(message, error.msg)
+                if message == "incomplete input" {
+                    // SQLite 3.9 reports `near "TABLE": syntax error` for incomplete CREATE TABLE
+                    XCTAssertTrue(error.msg == message || error.msg == #"near "TABLE": syntax error"#)
+                } else {
+                    XCTAssertEqual(message, error.msg)
+                }
             }
         }
 
@@ -265,6 +279,11 @@ final class SQLContextTests: XCTestCase {
     }
 
     func testDateTypes() throws {
+        #if SKIP
+        if android.os.Build.VERSION.SDK_INT < 26 {
+            throw XCTSkip("java.time date formatting requires API 26+")
+        }
+        #endif
         let ctx = try SQLContextTest()
         var statements: [String] = []
         ctx.trace { sql in
